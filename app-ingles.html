@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App de inglés</title>
+<meta name="claude:search" content="Página de repaso de inglés nivel 2 en español: tabla de tiempos verbales, ejercicios, corrección de errores típicos y tarjetas de vocabulario con audio.">
+<link href="https://fonts.googleapis.com/css2?family=Fustat:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f8;--card:#fff;--ink:#1c2545;--soft:#5a6483;--line:#cfd7e8;--red:#c22f4a;--green:#18734f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141a2e;--card:#1e2640;--ink:#e8ecf8;--soft:#a3acc9;--line:#37415f;--red:#ff8095;--green:#6fd3a8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141a2e;--card:#1e2640;--ink:#e8ecf8;--soft:#a3acc9;--line:#37415f;--red:#ff8095;--green:#6fd3a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Fustat,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 48px}
+h1{font-size:1.9rem;line-height:1.15;margin:0 0 16px}h1 s{color:var(--red)}h1 b{color:var(--green)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.box,details{background:var(--card);border-radius:12px;padding:16px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:700}
+.opt{display:block;width:100%;text-align:left;margin-top:8px}
+.ok{border-color:var(--green);color:var(--green);font-weight:700}.no{border-color:var(--red);color:var(--red)}
+.big{font-size:1.35rem;font-weight:700;margin:6px 0 12px}
+small{color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+h2{font-size:1.1rem;margin:24px 0 8px}summary small{font-weight:400}dl{display:grid;grid-template-columns:minmax(1.5em,max-content) 1fr;gap:6px 14px}dt{color:var(--soft)}dd{margin:0}.tip{border-top:1px solid var(--line);padding-top:10px;color:var(--red)}
+header{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);z-index:2;padding:12px 0}header h1{margin:0;font-size:1.4rem}
+main{padding-bottom:110px}
+nav{position:fixed;bottom:0;left:0;right:0;margin:0;gap:2px;flex-wrap:nowrap;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));justify-content:center}
+nav button{flex:1;max-width:140px;min-width:0;border:0;padding:10px 2px;font-size:.75rem;font-weight:700}
+.item{display:block;width:100%;text-align:left;margin-bottom:8px;padding:14px 16px;font-weight:700;border-radius:14px}.item small{display:block;font-weight:400}
+.sit{margin:12px 0 4px;color:var(--soft)}.bubble{display:block;text-align:left;border-radius:16px 16px 16px 4px;background:var(--bg);margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>App de inglés</h1></header>
+<nav id="nav"></nav>
+<div id="view"></div>
+</main>
+<script>
+// [grupo, tema, uso, filas, ojo]
+const GRAM=[
+["Presente","Present simple","Rutinas y hechos",[["+","She works remotely."],["−","She doesn’t work on Sundays."],["?","Does she work here?"]],"Con he, she, it la s va solo en afirmativa. Pistas: always, every day, twice a week."],
+["Presente","Present continuous","Lo que pasa ahora",[["+","I am studying."],["−","I’m not working."],["?","Are you listening?"]],"No te olvides del am/is/are. Pistas: now, at the moment, today."],
+["Pasado","Past simple","Terminado, importa cuándo",[["+","I went to Salta last year."],["−","I didn’t go."],["?","Did you go?"]],"Con did/didn’t el verbo vuelve al infinitivo. -ed suena /id/ solo después de t o d."],
+["Pasado","Past continuous","Estaba haciendo algo",[["+","I was reading when she called."],["−","They weren’t sleeping."],["?","Were you cooking?"]],"when + acción corta; while + acción larga."],
+["Pasado","Present perfect","Pasado sin decir cuándo, o que sigue",[["+","I have worked here for two years."],["−","He hasn’t finished yet."],["?","Have you ever been to Peru?"]],"Si decís cuándo (yesterday, in 2022), va past simple. for + duración, since + punto de inicio."],
+["Condicionales y modales","First conditional","Futuro posible",[["Fórmula","If + present, will + V"],["Ejemplo","If it rains, I will stay home."]],"No pongas will después de if."],
+["Condicionales y modales","Second conditional","Situación imaginaria",[["Fórmula","If + past, would/could + V"],["Ejemplo","If I won, I would travel."]],"No pongas would después de if."],
+["Condicionales y modales","Modales","Después va el verbo sin to",[["Consejo","should"],["Obligación","must, have to"],["Permiso","may, can"],["Posibilidad","might, could"],["Futuro","will"]],"have to sí lleva to. En he/she: has to."],
+["Armar la frase","Comparativos y superlativos","Comparar",[["Corto","faster, the fastest"],["Largo","more useful, the most useful"],["Irregular","good, better, the best / bad, worse, the worst"]],"Nunca more + -er juntos."],
+["Armar la frase","Cuantificadores","Cuánto hay",[["Contables","many, a few"],["Incontables","much, a little"],["Ambos","some, any, a lot of"]],"information, advice, money y equipment no llevan plural."],
+["Armar la frase","Who, which, that","El “que” relativo",[["Personas","the dev who fixed it"],["Cosas","the app which crashed"],["Ambos","that"]],"No repitas el sujeto: the man who called, sin he."],
+["Armar la frase","Adjetivos -ed y -ing","Sentir o provocar",[["Cómo te sentís","I’m bored."],["Cómo es algo","The film is boring."]],"I’m boring significa que sos aburrida."],
+["Armar la frase","Verbo + -ing o to","Qué va después",[["+ -ing","like, love, enjoy, hate"],["+ to","would like, need, decide"],["Hábito nuevo","get used to + -ing"]],"I like cooking, pero I would like to cook."]];
+// [pregunta, opciones (la primera es la correcta), explicación]
+const QUIZ=[
+["She ___ to the gym twice a week.",["goes","go","is going"],"Rutina con she: verbo con s."],
+["Be quiet, I ___ a meeting.",["am having","have","had"],"Pasa ahora."],
+["I ___ Europe last August.",["visited","have visited","was visit"],"“Last August” dice cuándo: past simple."],
+["___ you ever been to Portugal?",["Have","Did","Are"],"“Ever” + been: present perfect."],
+["I ___ here since 2022.",["have worked","am working","work"],"Empezó antes y sigue: present perfect."],
+["I was cooking when you ___.",["called","were calling","call"],"Acción corta que interrumpe: past simple."],
+["He ___ TV while she was cleaning.",["was watching","watches","has watched"],"Dos acciones en paralelo."],
+["She hasn’t found a job ___.",["yet","already","since"],"En negativa, “todavía” es yet."],
+["If it rains, we ___ at home.",["will stay","would stay","stayed"],"If + present, will."],
+["If I ___ a lot of money, I would invest it.",["had","have","would have"],"Second conditional: if + past."],
+["I didn’t ___ the book.",["read","readed","to read"],"Después de didn’t va el infinitivo."],
+["We have ___ that film.",["seen","saw","see"],"Tercera columna: see, saw, seen."],
+["You ___ wear a helmet. It’s mandatory.",["have to","might","would"],"Obligación: have to."],
+["This bug is ___ than the other one.",["worse","badder","more bad"],"bad es irregular."],
+["There isn’t ___ information.",["much","many","a few"],"information es incontable."],
+["The customer ___ called is very kind.",["who","which","what"],"Persona: who."],
+["The meeting was long and I felt ___.",["bored","boring","bore"],"Cómo te sentís: -ed."],
+["I’m getting used to ___ in English.",["speaking","speak","spoke"],"get used to + -ing."]];
+// [mal, bien, regla]
+const ERR=[
+["I like do sport.","I like doing sport.","like, love, hate, enjoy + -ing"],
+["I would like know more.","I would like to know more.","would like + to + verbo"],
+["I’m agree.","I agree.","agree es un verbo"],
+["It depend on the email.","It depends on the email.","it + s, y depend ON"],
+["People uses AI.","People use AI.","people es plural"],
+["It’s more easy.","It’s easier.","adjetivo corto: -er"],
+["It’s the most bigger.","It’s the biggest.","no combines most con -est"],
+["We can to resolve it.","We can resolve it.","modal + verbo sin to"],
+["For win, you need practice.","To win, you need practice.","finalidad: to + verbo"],
+["I did visited the city.","I visited the city.","en afirmativa no va did"],
+["There is a cake?","Is there a cake?","en preguntas se invierte"],
+["So much rules.","So many rules.","contables: many"],
+["I know him since 3 years.","I have known him for 3 years.","for + duración, present perfect"],
+["I want to know people there.","I want to meet people there.","meet personas, know lugares"],
+["Another people think that.","Other people think that.","another + singular, other + plural"],
+["It permits us travel.","It allows us to travel.","allow someone to do"],
+["I’m bad to sing.","I’m bad at singing.","good/bad at + -ing"],
+["You can listening to it.","You can listen to it.","modal + infinitivo"]];
+// [inglés, español, sonido aproximado]
+const VOC=[
+["schedule","cronograma","SKÉ-yul"],["language","idioma","LÁN-güich"],["advantage","ventaja","ad-VÁN-tich"],["often","a menudo","ÓF-en"],["listen","escuchar","LÍ-sen"],["knee","rodilla","nii"],["island","isla","ÁI-land"],["receipt","comprobante","ri-SÍIT"],["audit","auditoría","Ó-dit"],["culture","cultura","KÁL-cher"],["successful","exitoso","sek-SÉS-ful"],["raw","crudo","roo"],["lettuce","lechuga","LÉ-tis"],["either","cualquiera de los dos","Í-der / ÁI-der"],
+["invoice","factura"],["payroll","nómina de sueldos"],["deadline","fecha límite"],["to deploy","desplegar"],["attachment","archivo adjunto"],["fee","comisión, cuota"],["debt","deuda","det"],["make ends meet","llegar a fin de mes"],["I can’t afford it","no puedo pagarlo"],["keep in touch","seguir en contacto"],["a piece of cake","muy fácil"],["to have a sweet tooth","ser de lo dulce"],["play the devil’s advocate","hacer de abogado del diablo"],["get used to + -ing","acostumbrarse a"],["harness","arnés"],["gripping","atrapante"]];
+
+const $=id=>document.getElementById(id), view=$("view");
+let failed=new Set();
+try{failed=new Set(JSON.parse(localStorage.getItem("failed")||"[]"))}catch(e){}
+function mark(k,ok){ok?failed.delete(k):failed.add(k);try{localStorage.setItem("failed",JSON.stringify([...failed]))}catch(e){}}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const ids=(p,a)=>a.map((_,i)=>p+i);
+function el(tag,text,cls,parent){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(parent)parent.append(e);return e}
+function btn(text,fn,parent,cls){const b=el("button",text,cls,parent);b.onclick=fn;return b}
+function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;speechSynthesis.speak(u)}
+
+function run(list){
+  const q=shuffle(list);let i=0,score=0;
+  (function next(){
+    view.textContent="";const box=el("div","","box",view);
+    if(i>=q.length){el("p",q.length?`Acertaste ${score} de ${q.length}.`:"No tenés nada pendiente. Hacé una ronda de otra sección.","big",box);if(q.length)btn("Otra ronda",()=>run(list),box);return}
+    const k=q[i],t=k[0],d=(t==="q"?QUIZ:t==="e"?ERR:VOC)[+k.slice(1)];
+    el("small",`${i+1} de ${q.length}`,"",box);
+    const done=ok=>{mark(k,ok);if(ok)score++;i++;next()};
+    if(t==="q"){
+      el("p",d[0],"big",box);const bs=[];
+      shuffle(d[1]).forEach(o=>bs.push(btn(o,e=>{
+        const ok=o===d[1][0];bs.forEach(b=>{b.disabled=true;if(b.textContent===d[1][0])b.classList.add("ok")});
+        if(!ok)e.target.classList.add("no");el("p",d[2],"",box);btn("Siguiente",()=>done(ok),box).focus();
+      },box,"opt")));
+    }else{
+      el("p",d[0],"big"+(t==="e"?" no-text":""),box);
+      if(t==="v")btn("Escuchar",()=>say(d[0].replace("+ -ing","")),box);
+      else el("p","Corregila en voz alta antes de ver la respuesta.","",box);
+      const r=el("div","","row",box);
+      btn("Ver respuesta",()=>{r.textContent="";el("p",d[1],"big",box);if(d[2])el("p",t==="v"?"Suena parecido a: "+d[2]:d[2],"",box);
+        if(t==="e")btn("Escuchar",()=>say(d[1]),box);
+        const a=el("div","","row",box);btn("La sabía",()=>done(true),a,"ok");btn("Repasar después",()=>done(false),a,"no")},r);
+    }
+  })();
+}
+// situaciones reales, en el mismo orden que GRAM
+const WHEN=[
+[["Contás tu rutina en una daily","We deploy on Fridays."],["Decís un hecho","Java is a programming language."]],
+[["Te preguntan en qué andás","I’m fixing a bug."],["Algo temporal","She’s taking classes this month."]],
+[["Contás tu fin de semana","I climbed on Saturday."],["Reportás algo ya resuelto","I fixed it yesterday."]],
+[["Algo te interrumpió","I was deploying when the server crashed."],["Dos cosas a la vez","He was cooking while I was working."]],
+[["Preguntás por experiencias","Have you ever used Angular?"],["El resultado importa ahora","I’ve finished the task."],["Empezó antes y sigue","I’ve lived in Córdoba for years."]],
+[["Avisás una consecuencia","If we don’t test it, it will fail."],["Prometés algo","If I have time, I’ll call you."]],
+[["Soñás despierta","If I had a year off, I would travel."],["Das un consejo","If I were you, I would ask."]],
+[["Aconsejás a un colega","You should take a break."],["Pedís algo con cortesía","Could we arrange a meeting?"]],
+[["Elegís entre dos opciones","React is more popular than Angular."],["Destacás una","It’s the best option."]],
+[["Hablás de tiempo o plata","We don’t have much time."],["Ofrecés algo","Would you like some coffee?"]],
+[["Identificás a alguien","She’s the teacher who helps us."],["Describís una herramienta","It’s a tool that saves time."]],
+[["Contás cómo te fue","I was frustrated."],["Opinás sobre una serie","It’s amazing."]],
+[["Hablás de gustos","I enjoy climbing."],["Expresás un deseo","I would like to visit Italy."]]];
+function topics(){view.textContent="";let g="";GRAM.forEach((t,i)=>{if(t[0]!==g){g=t[0];el("h2",g,"",view)}const b=btn(t[1],()=>topic(i),view,"item");el("small",t[2],"",b)})}
+function topic(i){const t=GRAM[i];view.textContent="";scrollTo(0,0);btn("‹ Temas",topics,view);el("h2",t[1],"",view);
+  const w=el("div","","box",view);el("b","Cuándo se usa","",w);WHEN[i].forEach(c=>{el("p",c[0],"sit",w);const b=btn(c[1],()=>say(c[1]),w,"bubble");b.title="Escuchar"});el("small","Tocá una frase para escucharla.","",w);
+  const f=el("div","","box",view);el("b","Cómo se arma","",f);const l=el("dl","","",f);t[3].forEach(r=>{el("dt",r[0],"",l);el("dd",r[1],"",l)});el("p","Ojo: "+t[4],"tip",f)}
+const TABS={
+  "Gramática":topics,
+  "Practicar":()=>run(ids("q",QUIZ)),
+  "Errores":()=>run(ids("e",ERR)),
+  "Vocabulario":()=>run(ids("v",VOC)),
+  "Pendientes":()=>run([...failed])
+};
+Object.keys(TABS).forEach(n=>{const b=btn(n,()=>{[...$("nav").children].forEach(x=>x.setAttribute("aria-current",x===b));TABS[n]()},$("nav"))});
+$("nav").firstChild.click();
+</script>
+</body>
+</html>
